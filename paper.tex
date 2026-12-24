@@ -1,0 +1,366 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts}
+\setlength{\textwidth}{156mm}
+\setlength{\textheight}{239mm}
+\setlength{\oddsidemargin}{1.6mm}
+\setlength{\topmargin}{-10mm}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\setlength{\footskip}{24pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\pagestyle{myheadings}
+\raggedbottom
+\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1\fi
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=15\fi
+\ifdefined\pdftrailerid \pdftrailerid{}\fi
+\newcommand{\RN}{\operatorname{RN}}
+\newcommand{\Fast}{\operatorname{FastTwoSum}}
+\newcommand{\Two}{\operatorname{TwoSum}}
+\newcommand{\Prod}{\operatorname{TwoProd}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\done}{\unskip\nobreak\hfill$\square$}
+\newcommand{\para}[1]{\par\smallskip\textbf{#1.}\enspace}
+\newcommand{\review}[1]{\par\smallskip{\small\textbf{Authorship and review.}
+AI systems were used extensively to produce the proofs, programs and text. #1
+No human expert or journal has reviewed this work.\par}}
+\newcommand{\heading}[2]{%
+\markright{\footnotesize dIHlHIb\hfill #1\hfill}%
+{\raggedright\LARGE\bfseries #2\par}\smallskip
+{\large dIHlHIb}\hfill December 2026\par
+\smallskip\hrule\medskip}
+\newcommand{\fma}{\operatorname{FMA}}
+\newcommand{\ufp}{\operatorname{ufp}}
+\pdfinfo{/Title (The exact relative error maximum of DWTimesDW2) /Author (dIHlHIb)}
+\begin{document}
+\heading{The exact error of DWTimesDW2}{The exact relative error maximum\\ of DWTimesDW2}
+
+\textbf{Abstract.}
+Muller and Rideau bounded the relative error of the eight-operation
+algorithm DWTimesDW2 by $5u^2/(1+u)^2$ for $p\ge5$. We find the exact
+maximum for binary precision $p\ge3$, unbounded exponents and
+rounding to nearest with ties to even. For $p\ge4$ this maximum is
+\[
+ u^2\,\frac{5-12u+3u^2}{(1+3u-3u^2)(1+3u-u^2)},\qquad u=2^{-p}.
+\]
+Thus 5 is the least uniform coefficient of $u^2$. The maximizing
+ordered pair is unique up to independent signs and power-of-two scalings.
+Exchanging the operands loses equality for $p\ge4$. A hand proof covers
+$p\ge6$ and exhaustive calculations with rigorous tail bounds cover
+$p=3,4,5$.
+
+\section{Prior bounds}
+{\small
+Jolde\c{s}, Muller and Popescu \cite[Algorithm 11, Theorem 5.3]{jmp}
+gave the bound $(6+u/2)u^2/(1+u)^2$ for $p\ge5$ and a binary64 example
+near $4.9433u^2$. Muller and Rideau \cite[Algorithm 7, Theorem 2.7,
+HAL v2]{mr} sharpened the bound to $5u^2/(1+u)^2$ for $p\ge5$ and
+left asymptotic optimality open. Boldo et al.\ \cite[Algorithm 15,
+Table 5.1]{bjmm} and Stloukal and J\'ez\'equel \cite[Algorithm 4]{sj}
+use the simpler bound $5u^2$.
+
+Muller \cite[slides 26--28]{csnc} reported binary64 errors above
+$4.98u^2$. For the same operation order, NVIDIA's CCCL tests
+\cite{cccl} report rounded coefficients of $5.00$ in binary32 and
+$4.99$ in binary64. We found no earlier proof of optimality for the constant 5 in
+this algorithm and no formula for the maximum at each precision.
+
+We use the absolute error estimates and the split at $xy=2$ from
+\cite[Section 2.7, HAL v2]{mr}. That proof already treats unit high
+words separately and bounds the exact product from below. Here we ask
+what product could match a specific attainable error. This restricts
+both high words to a short grid. The first cross rounding then fixes
+the signs of the low words, and a second comparison fixes both high
+words. We measure the exact sum of the output words. The algorithm
+omits the low-word product and fuses just one cross term.\par}
+
+\review{An independent AI review re-derived the proofs and checked the programs.}
+\newpage
+\section{Operation order and statement}
+Let $p\ge3$ be an integer and $u=2^{-p}$. Write $\RN$ for rounding to nearest, ties to even, in
+$\{0\}\cup\{\pm M2^s:2^{p-1}\le M<2^p,\ M,s\in\mathbb Z\}$.
+Let $X=x+a$, $Y=y+b$ be nonzero, with four format words satisfying
+$\RN(X)=x$, $\RN(Y)=y$. Put $P=XY$ and $g=u^2$. The following order
+is DWTimesDW2. Each $\RN$ has just one rounding.
+\begin{equation}\label{order}
+\begin{aligned}
+ h&=\RN(xy),       & e&=\RN(xy-h),\\
+ q&=\RN(xb),       & j&=\RN(ay+q),\\
+ w&=\RN(e+j),      & z&=\RN(h+w),\\
+ f&=\RN(w-\RN(z-h)), & Z&=z+f .
+\end{aligned}
+\end{equation}
+Here $e$ and $j$ can use fused multiply-add, while $q$ has its own
+rounding. The last equality is real addition.
+
+\para{Theorem}
+For each $p\ge3$ the largest possible value of $|Z-P|/(g|P|)$ is
+\[
+ \boxed{\ C_p=
+ \begin{cases}
+ 23616/10609, &p=3,\\[2pt]
+ \dfrac{5-12u+3u^2}{(1+3u-3u^2)(1+3u-u^2)}, &p\ge4.
+ \end{cases} }
+\]
+Up to multiplying each input pair independently by a signed power of
+two, the unique maximizing ordered tuple $(x,a,y,b)$ is
+\[
+ \begin{cases}
+ (3/2,7/64,3/2,7/64), &p=3,\\
+ (1+2u,u-3g,1+2u,u-g), &p\ge4 .
+ \end{cases}
+\]
+In particular $C_p=5-42u+O(u^2)$ as $p\to\infty$ and 5 is the
+least uniform coefficient.
+
+\para{Attainment}
+For $p\ge4$ the stated words are representable and normalized.
+Then $h=1+4u$, $e=4g$. Since $xb=u+g-2ug$, we have $q=u$.
+Next $ay+q=2u-g-6ug$ gives $j=2u-2g$. The tie $e+j=2u+2g$
+gives $w=2u$ and $(z,f)=(1+6u,0)$. The exact product is
+\[
+ P_*=(1+3u-3g)(1+3u-g)=1+6u+5g-12ug+3g^2.
+\]
+At three bits, $P=(103/64)^2$ and $(z,f)=(5/2,0)$ by substitution.
+These give the claimed coefficients.
+\newpage
+\section{A narrow region for any competitor}
+Independent signs and binary scalings commute with \eqref{order}.
+Assume $1\le x,y<2$, so $|a|,|b|\le u$ and $X,Y\ge1-u$.
+For a binary power $B$ the spacing on $[B,2B)$ is $2Bu$ and
+rounding through magnitude $2B$ costs at most $Bu$.
+We use the error-free transformations in \cite[Sections 4.2.1--4.2.2,
+Algorithms 1 and 3]{bjmm}. Both $xy$ and $h$ are multiples of $4g$,
+and $|xy-h|\le2u=2^{p-1}\cdot4g$. Thus $e=xy-h$ exactly.
+Monotonicity gives $|q|\le xu$ and $|j|\le4u$, while $|e|\le2u$.
+Hence $|w|\le6u<1\le h$, as needed for FastTwoSum to give $Z=h+w$ and $\RN(z+f)=z$.
+In particular
+\begin{equation}\label{err}
+ Z-P=(q-xb)+(j-ay-q)+(w-e-j)-ab .
+\end{equation}
+In units of $g$ the respective absolute bounds are $1,2,4,1$.
+
+\para{First reductions}
+If $xy>2$, then $P\ge xy(1-u)^2$ so the coefficient is at most
+$4/(1-u)^2$. If $x=1$ or $y=1$ then $e=0$ and the third error
+vanishes, giving the same bound. For $x=1$ also $q=b$.
+
+For $xy\le2$ we have $x+y\le1+xy\le3$, so $|j|\le3u$.
+Moreover $|e|\le u$ and $e$ is a multiple of $4g$ since $x,y,h$
+are multiples of $2u$. If $|j|\ge2u$ then $j$ is also on the
+$4g$ grid. This makes $e+j$ exact through magnitude $4u$, so the
+sum of absolute bounds is at most $4g$.
+If $|j|<2u$, monotonicity gives $|ay+q|<2u$. The second
+and third costs are now at most $g$ and $2g$, giving $5g$ in all,
+or $4g$ when $|e+j|\le2u$.
+
+\para{Numerical inequalities}
+Hereafter until Section 5 let $p\ge6$ and $C=C_p$. We use
+\begin{align}
+ C(1-u)^2 &>4, & C(1+u)^2 &>9/2, \label{basic}\\
+ C(1+9u) &>5, & C(1+8u)&>39/8,\label{extra}\\
+ C(1+8u-2u^2)&>5-4u+u^2. &&\label{sharp}
+\end{align}
+Multiply the five left-minus-right differences in row order by
+$P_*,2P_*,P_*,8P_*,P_*$, respectively. Their coefficients in
+ascending powers of $u$ are
+\[
+\begin{array}{rrrrrrr}
+1&-46&12&30&-9\\
+1&-58&-77&96&-21\\
+0&3&-130&87&-15\\
+1&-10&-939&660&-117\\
+0&2&-105&122&-74&24&-3
+\end{array}
+\]
+Retain the first positive term in each row and all negative terms.
+Factoring out the first power present and setting $u=1/64$ in the
+remaining negative terms still gives positive values.
+\newpage
+\section{Determining the low words}
+Suppose $|Z-P|\ge CPg$. By \eqref{basic} and the first reductions,
+\[
+ x,y>1,\quad xy\le2,\quad u<|j|<2u,\quad |e+j|>2u .
+\]
+Indeed $|e|\le u$. Now $P\ge(1+u)^2$ and thus $|Z-P|>4.5g$.
+In \eqref{err} the four bounds in units of $g$ are $1,1,2,1$.
+All terms must have the same strict sign. Otherwise the larger
+sign group contributes at most four. Each cost must exceed its
+bound minus $1/2$. In particular
+\[
+ |a|,|b|>u/2,\qquad |xb|>u
+\]
+since rounding through $u$ costs at most $g/2$.
+
+The total bound $5g$ and \eqref{extra} give $P<1+9u$.
+Since $X,Y>1$, we have $x+y\le X+Y+2u\le1+P+2u<2+11u$.
+Thus $x=1+2iu$, $y=1+2ku$ with integers $i,k\ge1$ and $i+k\le5$.
+Opposite signs of $a,b$ would give $|ay+q|<u$, since both magnitudes
+are in $(u/2,(1+8u)u]$. This contradicts $|j|>u$.
+Thus $ab>0$ and all three rounding errors are negative.
+
+\para{Direction of the first rounding}
+Write $|b|=(1-Bu)u$ with $B$ a nonnegative integer, using the spacing
+$g$ below $u$. As $|xb|>u$, we have $B<2i$ and
+\[
+ (|xb|-u)/g=2i-B-r,\qquad r=2iBu .
+\]
+Rounding here is to a multiple of two. For $i\le3$, $r\le30u<1/2$.
+For $i=4$, $r\le56u\le7/8$, but $P\ge(1+7u)(1+u)>1+8u$.
+Then \eqref{extra} forces the first cost above $7g/8$, since the other
+costs sum to at most $4g$.
+
+In both cases even $B$ would cost only $rg$, too little.
+Odd $B$ rounds the magnitude down, at cost $(1-r)g$.
+The negative error forces $b>0$, so $a>0$ as well.
+In particular the first cost is at most $(1-2u)g$.
+Set $\alpha=a/u$ and $\beta=b/u$. Both are in $(1/2,1-u]$,
+since $a=u$ would give $ay+q>2u$.
+\newpage
+\para{Only one high pair}
+If $i+k\ge3$, expansion of $P$ and summation of costs give
+\[
+ C[1+(6+\alpha+\beta)u] \le CP \le 4+\alpha\beta-2u .
+\]
+The rightmost expression minus the leftmost one increases with each
+of $\alpha,\beta$, since both exceed $1/2>Cu$ (the numerator of $C$ is below 5 and $P_*>1$). Substituting
+$\alpha=\beta=1-u$ already contradicts \eqref{sharp}. Thus $i=k=1$,
+forcing $B=1$, $q=u$ and $e=4g$. Since $|e+j|>2u$ and $j<2u$,
+the only possible $j$ is $2u-2g$. Write $a=(1-Au)u$ with $A$ integral by the same step-$g$ spacing.
+The second cost is $(4-A(1+2u))g$ and lies in $(g/2,g]$.
+Thus $3\le A(1+2u)<7/2$, so $A=3$. This proves uniqueness and
+the upper bound for $p\ge6$.\done
+
+\section{The three small precisions}
+The primary enumeration in \texttt{native.c} and the interval
+certificate in \texttt{tails.py} use integer arithmetic.
+The separate \texttt{crosscheck.c} verifies a different cover
+with exactly representable binary64 dyadics.
+
+\para{Discrete part}
+Let $N=2^p$ and $U=N^3/2$. For each
+$x=1+2i/N$, $0\le i<N/2$, list $a=0$ and all normalized choices
+$a=\pm v$ with $g\le v\le u$. Start $v$ at $g$, stepping by
+$2u\,2^{\lfloor\log_2 v\rfloor}$, which visits every such format
+magnitude. Use the same list for the second operand. Store input
+words as integers in units of $1/U$, the spacing at $g$.
+Products and intermediates use units of $1/U^2$.
+
+To round an integer of magnitude $m>0$,
+divide by $2^{\max(0,1+\lfloor\log_2m\rfloor-p)}$, round the quotient
+to the nearest integer with ties to even, then restore scale and sign.
+For each ordered pair of list entries evaluate \eqref{order}. Keep
+the largest fraction $N^2|Z-P|/P$ by cross multiplication, together
+with its multiplicity and a maximizing tuple. The C code implements
+this search. Here $P$ in integer units is below $4U^2\le2^{30}$,
+and $|Z-P|\le8U^2/N^2$ in those units. Cancelling $N^2$ in comparisons keeps all
+products within signed 64-bit range.
+\newpage
+\para{Infinite tails}
+For fixed $x,y$ use a closed interval $[-g,g]$ for one low word.
+For the other use either that entire interval or one discrete nonzero
+low word from the previous list. Include both orientations. Over any
+resulting box $[a,A]\times[b,B]$ use the functions
+\[
+ P(v,t)=(x+v)(y+t),\qquad
+ H(v,t)=h+\RN(e+\RN(vy+\RN(xt))).
+\]
+For format inputs $H=Z$. Both functions are nondecreasing in each
+variable, even on the enclosing real box. Let subscripts $-,+$ denote
+values at the two opposite corners $(a,b)$ and $(A,B)$. Both $P,H$
+are positive since $x,y\ge1$ and $h>|w|$. Thus every point is
+strictly below the proposed maximum if
+\[
+ H_+-P_- < C_p g P_-,\qquad P_+-H_-< C_p g P_+ .
+\]
+If either test fails, bisect the longer side (the second on a tie)
+and test both children. Use units $1/(2^{16}N^2)$ for endpoints,
+and squared units for products. The greatest depth needed is two,
+so all bisections are exact. The Python checker verifies both
+inequalities with integers of unrestricted size.
+
+\begin{center}
+\begin{tabular}{r@{\quad}r@{\quad}r@{\quad}r@{\quad}r@{\quad}r}
+\hline
+$p$ & Pairs & Maximum & Hits & Terminal boxes & Depth\\\hline
+3 & 10,000 & $23616/10609$ & 1 & 864 & 2\\
+4 & 270,400 & $279296/91203$ & 1 & 8,289 & 2\\
+5 & 6,635,776 & $4852736/1249923$ & 1 & 82,179 & 1\\\hline
+\end{tabular}
+\end{center}
+The maximum is the coefficient. Hits are counted after sign and scaling reduction. The unique discrete hits are
+the tuples in Section 2. The boxes cover every omitted low word and
+exclude equality there. This completes the three remaining cases.\done
+
+\para{Check on the localization}
+For $p=6,7,8$, enumerate the region $i,k\ge1$, $i+k\le5$ and
+$u/2<|a|,|b|\le u$ with normalized inputs. The low words lie on
+the $g$ grid. There are respectively 39,436, 160,780 and 649,228
+ordered tuples. At each precision exactly one gives the stated
+maximum. The hand proof for $p\ge6$ does not rely on these checks.
+\newpage
+\section{Reproduction and limits}
+\small
+Run \texttt{sh reproduce.sh} with assertions enabled.
+The integer search and tail checks use \texttt{native.c} and
+\texttt{tails.py}. The rational checker \texttt{check.py} tests the
+witnesses for $3\le p\le200$, matches the discrete maxima and checks
+both native binary64 output words. The independent \texttt{crosscheck.c}
+pass uses four fixed subintervals of $[-g,g]$. The README gives its
+binary64 precision bounds.
+
+At $p=53$ both high words are \texttt{0x1.0000000000001p+0}.
+The remaining words in C hexadecimal notation are as follows.
+\begin{center}
+\begin{tabular}{cl}
+\hline
+$a$ & \texttt{0x1.ffffffffffffdp-54}\\
+$b$ & \texttt{0x1.fffffffffffffp-54}\\
+$z$ & \texttt{0x1.0000000000003p+0}\\
+$f$ & \texttt{0x0p+0}\\\hline
+\end{tabular}
+\end{center}
+The exact fractions give the following coefficients in units of $u^2$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+Example after Theorem 5.3 of \cite{jmp} & $4.943302319141802896\ldots$\\
+Maximizer above & $4.999999999999995337\ldots$
+\end{tabular}
+\end{center}
+Rounding $P$ to binary64 before measuring the difference would lose the effect.
+
+\subsection*{Limits}
+The bound applies to normalized inputs and the specified rounding
+order. Exponents are unrestricted. Use with finite exponent ranges
+requires each operation to agree with this model. For $p\ge4$, the tie $e+j=2u+2g$ must round to $2u$ for the stated tuple. Other tie rules,
+the use of two rounded cross products, the inclusion of $ab$, or
+an extra rounding of $Z$ need separate analysis. The three smallest
+precisions depend on reproducible finite calculations. The proof has
+not been formalized in a proof assistant.
+
+\begin{thebibliography}{9}
+\footnotesize\raggedright\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{jmp} M. Jolde\c{s}, J.-M. Muller and V. Popescu.
+Tight and rigorous error bounds for basic building blocks of double-word
+arithmetic. \emph{ACM Trans. Math. Softw.} 44(2), 2017.
+doi:10.1145/3121432.
+\bibitem{mr} J.-M. Muller and L. Rideau. Formalization of double-word arithmetic, and
+comments on \lq\lq Tight and rigorous error bounds for basic building blocks
+of double-word arithmetic\rq\rq. \emph{ACM Trans. Math. Softw.} 48(1), 2022.
+doi:10.1145/3484514. Numbering follows HAL hal-02972245v2.
+\bibitem{bjmm} S. Boldo, C.-P. Jeannerod, G. Melquiond and J.-M. Muller.
+Floating-point arithmetic. \emph{Acta Numerica} 32, 203--290, 2023.
+\bibitem{sj} F. Stloukal and F. J\'ez\'equel. Lord of the Precision, the Two Floats:
+Double-Word Arithmetic for Complex Numbers. arXiv:2611.08371v1, 2026.
+\bibitem{csnc} J.-M. Muller.
+Error bounds that are certain, sharp\ldots\ and whose proof is trustable.
+The curse of long and boring proofs. Workshop on Certified and Symbolic-Numeric Computation, Lyon, 2023.
+\texttt{perso.ens-lyon.fr/jean-michel.muller/CSNC2023.pdf}.
+\bibitem{cccl} NVIDIA. CUDA Core Compute Libraries, revised \texttt{mid}
+pair product, PR 12519, November 2026.
+\texttt{github.com/NVIDIA/cccl/pull/12519}.
+\end{thebibliography}
+\end{document}
