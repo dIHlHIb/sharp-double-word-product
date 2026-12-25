@@ -5,7 +5,7 @@ export LC_ALL=C PYTHONDONTWRITEBYTECODE=1
 d=$(mktemp -d ./test.XXXXXX)
 export TMPDIR="$PWD/${d#./}"
 cleanup_reproduction() {
-    rm -f "$d/crosscheck" "$d/native" "$d/output"
+    rm -f "$d/crosscheck" "$d/native" "$d/output" "$d/xcrun_db"
     rmdir "$d"
 }
 trap cleanup_reproduction EXIT
