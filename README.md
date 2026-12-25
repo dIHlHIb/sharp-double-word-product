@@ -26,6 +26,23 @@ The exact maximum of |Z−XY| / (u² |XY|) is
 
 For p ≥ 4 take x = y = 1+2u, a = u−3u² and b = u−u². For p = 3 use x = y = 3/2 and a = b = 7/64. These are the unique ordered maximizers up to scaling each pair by a signed power of two. Exchanging the two inputs loses equality at p ≥ 4. The maximum tends to 5, so the earlier uniform bound is sharp.
 
+## Partial Lean proof
+
+Lean 4.19.0 checks these parts for scaled inputs, that is with both high words positive and in [1,2):
+
+- the strict bound 5u² for every p ≥ 3 and every normalized pair, with arbitrarily small low words of either sign
+- for every p ≥ 4 the pair above attains the stated fraction exactly, and exchanging the two operands gives a strictly smaller error
+- for every rational constant below 5 there is a precision and an input that exceeds it, so 5 is the least uniform coefficient
+- the p = 3 example attains 23616/10609.
+
+Lean does **not** prove that these fractions are the maximum at each precision, nor that the maximizing pair is unique. These rest on the hand proof for p ≥ 6 and on the finite calculations for p = 3, 4, 5. The reduction to scaled inputs by signs and powers of two is also a hand argument. [STATUS.md](STATUS.md) goes through the claims one by one.
+
+```sh
+sh check.sh
+```
+
+builds the [sources](lean) in a temporary directory with Lean 4.19.0 and its bundled library, and prints the axioms used. Set `LEAN` to the absolute path of the executable if it is not on PATH. The paper predates this addition. Its remark that the proof has not been formalized remains true of the exact maximum.
+
 ## Reproduction
 
 Run the following command here with a POSIX shell, a C11 compiler named cc with IEEE binary64 and fma, and Python 3.9 or newer. Keep assertions and nearest-even arithmetic enabled. The check requires no extra packages or network and should take well under five minutes on a laptop.
@@ -46,6 +63,6 @@ The proof for p ≥ 6 is analytic. The smaller cases require reproducible finite
 
 ## Authorship, review and license
 
-Author dIHlHIb. AI systems were used extensively to produce the proofs, programs and text. An independent AI review re-derived the proofs and checked the programs. No human expert or journal has reviewed this work.
+Author dIHlHIb. AI systems were used extensively to produce the proofs, programs and text. An independent AI review re-derived the proofs and checked the programs. Another one compared the Lean statements with the paper, rebuilt the Lean proof and tested stronger statements. No human expert or journal has reviewed this work.
 
 [License](LICENSE) covers code under MIT and paper and prose under CC BY 4.0. [Citation metadata](CITATION.cff).
