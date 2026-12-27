@@ -73,6 +73,7 @@ structure Region (N G R x a y b h e q j w : Int) : Prop where
   norm : rn N (a*y+q) = j
   last : rn N (e+j) = w
   high : rn N (x*y) = h
+  cross : rn N (x*b) = q
 
 theorem region (s : Scale N T G R O) (i : Input N G R x a) (k : Input N G R y b) :
     ∃ h e q j w, Region N G R x a y b h e q j w := by
@@ -126,7 +127,7 @@ theorem region (s : Scale N T G R O) (i : Input N G R x a) (k : Input N G R y b)
     exact rn_le s.n ⟨_,p8 c.pg,dm c.du 6,by rw [scale_mul 8 c.gu]; unfold mag; omega⟩ val
   have fo := fast_sum s.n (show Word N h from rounded s.n _) (show Word N w from rounded s.n _)
     (by have := bounds h; omega)
-  refine ⟨h,e,q,j,w,?_,rfl,he,de,eq,?_,?_,?_,qx,ay,rounded s.n _,rfl,rfl,rfl⟩
+  refine ⟨h,e,q,j,w,?_,rfl,he,de,eq,?_,?_,?_,qx,ay,rounded s.n _,rfl,rfl,rfl,rfl⟩
   · unfold err run; dsimp only
     change mag ((fast N h (rn N (rn N e+j))).1+(fast N h (rn N (rn N e+j))).2-_) = _
     rw [we.fix s.n,fo]

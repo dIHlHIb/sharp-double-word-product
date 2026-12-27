@@ -10,8 +10,8 @@ case "$("$LEAN" --version)" in
     *) echo "Use Lean 4.19.0 or set LEAN to its absolute path." >&2; exit 1 ;;
 esac
 
-modules='Binary Fast Scale Evaluation Product Attainment Limit Region Uniform'
-main='Product.atThree Product.witness Product.difference Product.lower Product.upperFive'
+modules='Binary Fast Scale Evaluation Product Attainment Limit Region Uniform Compare Narrow Signs Maximum'
+main='Product.atThree Product.witness Product.difference Product.lower Product.upperFive Product.maximum Product.six'
 
 banned='sorry|sorryAx|admit|axiom|unsafe|unsafeCast|implemented_by|extern|opaque|partial'
 banned="$banned|native_decide|ofReduceBool|ofReduceNat|notation|infix|infixl|infixr|postfix|prefix"
