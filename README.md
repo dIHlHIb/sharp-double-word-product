@@ -42,7 +42,7 @@ At p = 3, 4, 5 the precision-specific upper bound and uniqueness still rest on f
 sh check.sh
 ```
 
-builds the [sources](lean) in a temporary directory with Lean 4.19.0 and its bundled library, and prints the axioms used. Set `LEAN` to the absolute path of the executable if it is not on PATH. The paper predates this addition. Its remark that the proof has not been formalized still applies to the exact maximum at the three small precisions.
+builds the [sources](lean) in a temporary directory with Lean 4.19.0 and its bundled library, and prints the axioms used. Set `LEAN` to the absolute path of the executable if it is not on PATH.
 
 ## Reproduction
 
@@ -64,6 +64,6 @@ The proof for p ≥ 6 is analytic. The smaller cases require reproducible finite
 
 ## Authorship, review and license
 
-Author dIHlHIb. AI systems were used extensively to produce the proofs, programs and text. An independent AI review re-derived the proofs and checked the programs. Another one compared the Lean statements with the paper, rebuilt the Lean proof and tested stronger statements. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
+Author dIHlHIb. AI systems wrote the proofs, programs and text. An independent AI review re-derived the proofs and checked the programs. Another one compared the Lean statements with the paper, rebuilt the Lean proof and tested stronger statements. An independent AI reader compared the added Lean statements with the text. No human or journal has reviewed this work.
 
 [License](LICENSE) covers code under MIT and paper and prose under CC BY 4.0. [Citation metadata](CITATION.cff).

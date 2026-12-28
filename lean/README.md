@@ -24,4 +24,4 @@ in the paper after canceling the common N². Positive high words in
 [1,2) and arbitrary common scale are as in the original proof.
 
 The exact upper bound and uniqueness at p = 3, 4, 5 remain outside Lean.
-Author dIHlHIb. Extensive AI assistance. No human expert or journal review.
+Author dIHlHIb. Written by AI systems. No human or journal review.

@@ -48,8 +48,6 @@ the shortcut proved in [Evaluation.lean](lean/Evaluation.lean). The `#eval` line
 The Lean sources and the shell script are MIT licensed. This guide is CC BY 4.0.
 
 
-The unchanged paper predates formalization. Its statement about lack
-of formalization is superseded for the scaled exact result for p ≥ 6.
 See the [module guide](lean/README.md). The analytic proof does not depend
 on the enumeration for p = 6 through 8.
 

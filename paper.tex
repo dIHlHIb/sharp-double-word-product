@@ -34,7 +34,11 @@ No human expert or journal has reviewed this work.\par}}
 \smallskip\hrule\medskip}
 \newcommand{\fma}{\operatorname{FMA}}
 \newcommand{\ufp}{\operatorname{ufp}}
+\ifdefined\pdfinfo
 \pdfinfo{/Title (The exact relative error maximum of DWTimesDW2) /Author (dIHlHIb)}
+\else\ifdefined\XeTeXversion
+\AtBeginDocument{\special{pdf:docinfo <</Title (The exact relative error maximum of DWTimesDW2) /Author (dIHlHIb)>>}}
+\fi\fi
 \begin{document}
 \heading{The exact error of DWTimesDW2}{The exact relative error maximum\\ of DWTimesDW2}
 
@@ -338,8 +342,9 @@ order. Exponents are unrestricted. Use with finite exponent ranges
 requires each operation to agree with this model. For $p\ge4$, the tie $e+j=2u+2g$ must round to $2u$ for the stated tuple. Other tie rules,
 the use of two rounded cross products, the inclusion of $ab$, or
 an extra rounding of $Z$ need separate analysis. The three smallest
-precisions depend on reproducible finite calculations. The proof has
-not been formalized in a proof assistant.
+precisions depend on reproducible finite calculations. Lean checks attainment for $p\ge3$ and the exact upper bound and uniqueness
+for $p\ge6$ in scaled coordinates. The sign and exponent reduction and
+the exact upper bound and uniqueness for $p=3,4,5$ remain outside Lean.
 
 \begin{thebibliography}{9}
 \footnotesize\raggedright\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
